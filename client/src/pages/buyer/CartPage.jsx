@@ -74,18 +74,20 @@ function CartPage() {
       <h2>Your Cart</h2>
       {items.map((item) => (
         <div className="cart-item" key={item.cartItemID}>
-          <p className="cart-item-title">{item.title}</p>
-          <p>{item.artist}</p>
-          <img src={item.photo} alt={item.title} />
-          <p>${(item.price / 100).toFixed(2)}</p>
-          <p>Quantity: {item.itemQuantity}</p>
-          <button
-            className="remove-button"
-            type="button"
-            onClick={() => handleRemove(item.listingID)}
-          >
-            Remove
-          </button>
+          <img className="item-image" src={item.photo} alt={item.title} />
+          <div className="cart-item-info">
+            <p className="cart-item-title">{item.title}</p>
+            <p>{item.artist}</p>
+            <p>${(item.price / 100).toFixed(2)}</p>
+            <p>Quantity: {item.itemQuantity}</p>
+            <button
+              className="remove-button"
+              type="button"
+              onClick={() => handleRemove(item.listingID)}
+            >
+              Remove
+            </button>
+          </div>
         </div>
       ))}
       <p className="cart-total">Total: ${(total / 100).toFixed(2)}</p>

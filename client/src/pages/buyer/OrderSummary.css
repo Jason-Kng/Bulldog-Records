@@ -1,0 +1,18 @@
+.order-summary {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 30px;
+}
+
+.order-summary-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.order-summary-item p {
+  margin: 0 0 4px 0;
+}

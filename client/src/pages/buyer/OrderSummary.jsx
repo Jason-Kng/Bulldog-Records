@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import "./OrderSummary.css";
 
 function OrderSummary() {
   const location = useLocation();
@@ -8,7 +8,7 @@ function OrderSummary() {
 
   if (!order) {
     return (
-      <div>
+      <div className="order-summary">
         <p>No order to show.</p>
         <button onClick={() => navigate("/browse")}>Back to Browse</button>
       </div>
@@ -16,21 +16,23 @@ function OrderSummary() {
   }
 
   return (
-    <div>
+    <div className="order-summary">
       <h2>Your order has been placed!</h2>
       <p>Order #{order.orderID}</p>
       <p>Thank you for your purchase.</p>
 
       <h3>Order Details</h3>
       {order.items.map((item) => (
-        <div key={item.cartItemID}>
-          <img src={item.photo} alt={item.title} />
-          <p>{item.title}</p>
-          <p>{item.artist}</p>
-          <p>
-            ${(item.price / 100).toFixed(2)} x {item.itemQuantity} = $
-            {((item.price * item.itemQuantity) / 100).toFixed(2)}
-          </p>
+        <div className="order-summary-item" key={item.cartItemID}>
+          <img className="item-image" src={item.photo} alt={item.title} />
+          <div>
+            <p>{item.title}</p>
+            <p>{item.artist}</p>
+            <p>
+              ${(item.price / 100).toFixed(2)} x {item.itemQuantity} = $
+              {((item.price * item.itemQuantity) / 100).toFixed(2)}
+            </p>
+          </div>
         </div>
       ))}
 

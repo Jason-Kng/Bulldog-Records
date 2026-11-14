@@ -7,3 +7,40 @@
 .same-address-input {
   width: 15px !important;
 }
+
+.checkout-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+.checkout-form-side {
+  flex: 1;
+}
+
+.checkout-order-side {
+  width: 360px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 20px;
+}
+
+.checkout-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.checkout-item h4,
+.checkout-item p {
+  margin: 0 0 4px 0;
+}
+
+.checkout-totals {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}

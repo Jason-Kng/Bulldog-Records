@@ -11,7 +11,7 @@
 
 .cart-item {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 6px;
 
   margin-bottom: 16px;
@@ -21,6 +21,12 @@
   border-radius: 8px;
   background-color: var(--bg);
   box-shadow: var(--shadow);
+}
+
+.cart-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .cart-item-title {

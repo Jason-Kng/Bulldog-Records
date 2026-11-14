@@ -61,22 +61,23 @@ function CheckoutPage() {
 
   const handlePlaceOrder = (e) => {
     e.preventDefault();
-    if (items.length === 0) {
+        if (items.length === 0) {
       setMessage("Your cart is empty");
       return;
-      if (cardNumber.length !== 16) {
-        setMessage("Card number must be 16 digits");
-        return;
-      }
-      if (!/^(0[1-9]|1[0-2])\/\d{4}$/.test(expDate)) {
-        setMessage("Expiration must be MM/YYYY");
-        return;
-      }
-      if (cvv.length < 3) {
-        setMessage("CVV must be 3 or 4 digits");
-        return;
-      }
     }
+    if (cardNumber.length !== 16) {
+      setMessage("Card number must be 16 digits");
+      return;
+    }
+    if (!/^(0[1-9]|1[0-2])\/\d{4}$/.test(expDate)) {
+      setMessage("Expiration must be MM/YYYY");
+      return;
+    }
+    if (cvv.length < 3) {
+      setMessage("CVV must be 3 or 4 digits");
+      return;
+    }
+    
 
     const shipping = { street: street, city: city, state: addrState, zip: zip };
     //null billing means "same as shipping" on the server
@@ -126,6 +127,8 @@ function CheckoutPage() {
   return (
     <div className="add-listing-form-container">
       <h2>Checkout</h2>
+      <div className="checkout-layout">
+      <div className="checkout-form-side">
       <div className="add-listing-form">
         <form onSubmit={handlePlaceOrder}>
           <h4>Shipping Information</h4>
@@ -294,22 +297,28 @@ function CheckoutPage() {
         </form>
       </div>
       <p>{message}</p>
-      <h2>Your Order</h2>
-      {items.map((item) => (
-        <div key={item.cartItemID}>
-          <h4>{item.title}</h4>
-          <p>{item.artist}</p>
-          <img src={item.photo} alt={item.title} />
-          <p>${(item.price / 100).toFixed(2)}</p>
-          <p>Quantity: {item.itemQuantity}</p>
-          <br />
+      </div>
+
+      <div className="checkout-order-side">
+        <h2>Your Order</h2>
+        {items.map((item) => (
+          <div className="checkout-item" key={item.cartItemID}>
+            <img className="item-image" src={item.photo} alt={item.title} />
+            <div>
+              <h4>{item.title}</h4>
+              <p>{item.artist}</p>
+              <p>${(item.price / 100).toFixed(2)}</p>
+              <p>Quantity: {item.itemQuantity}</p>
+            </div>
+          </div>
+        ))}
+        <div className="checkout-totals">
+          <h3>Subtotal: ${(subTotal / 100).toFixed(2)}</h3>
+          <h3>Tax: ${(tax / 100).toFixed(2)}</h3>
+          <h3>Total: ${(total / 100).toFixed(2)}</h3>
         </div>
-      ))}
-      <br />
-      <br />
-      <h3>Subtotal: ${(subTotal / 100).toFixed(2)}</h3>
-      <h3>Tax: ${(tax / 100).toFixed(2)}</h3>
-      <h3>Total: ${(total / 100).toFixed(2)}</h3>
+      </div>
+      </div>
     </div>
   );
 }
