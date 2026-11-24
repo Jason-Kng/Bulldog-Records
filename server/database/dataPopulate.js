@@ -77,6 +77,62 @@ const populateData = db.transaction(() => {
   listingQuery.run(seller3.lastInsertRowid, "Kind of Blue", "Miles Davis", "1959-08-17", "vinyl", "jazz", "888751119517", "used", 2, 2600, "active", "/uploads/1793886349017.jpg");
   listingQuery.run(seller3.lastInsertRowid, "Un Verano Sin Ti", "Bad Bunny", "2022-05-06", "vinyl", "latin", null, "new", 4, 3500, "active", "/uploads/1793886362846.png");
 
+  // Genres
+  const genreQuery = db.prepare(`INSERT INTO Genre (genre) VALUES (?)`);
+  genreQuery.run("Pop");
+  genreQuery.run("Rock");
+  genreQuery.run("Alternative");
+  genreQuery.run("Electronic");
+  genreQuery.run("R&B");
+  genreQuery.run("Soul");
+  genreQuery.run("Rap");
+  genreQuery.run("Country");
+  genreQuery.run("Jazz");
+  genreQuery.run("Latin");
+  genreQuery.run("Classical");
+  genreQuery.run("Metal");
+  genreQuery.run("Blues");
+  genreQuery.run("Punk");
+  genreQuery.run("Folk");
+  genreQuery.run("Reggae");
+  genreQuery.run("Soundtrack");
+  genreQuery.run("Hip-Hop");
+
+  const listingGenreQuery = db.prepare(`INSERT INTO ListingGenre (genreID, listingID) VALUES (?, ?)`);
+  listingGenreQuery.run(1, 1);   // Gold: Greatest Hits - Pop
+  listingGenreQuery.run(1, 2);   // Midnights: Moonstone Blue Edition - Pop
+  listingGenreQuery.run(2, 3);   // Rumours - Rock
+  listingGenreQuery.run(2, 4);   // Abbey Road - Rock
+  listingGenreQuery.run(3, 5);   // Nevermind - Alternative
+  listingGenreQuery.run(4, 6);   // Random Access Memories - Electronic
+  listingGenreQuery.run(1, 7);   // 1989 - Pop
+  listingGenreQuery.run(4, 8);   // Currents - Electronic
+  listingGenreQuery.run(2, 9);   // The Royal Scam - Rock
+
+  listingGenreQuery.run(1, 10);  // The Secret of Us - Pop
+  listingGenreQuery.run(1, 11);  // I Barely Know Her - Pop
+  listingGenreQuery.run(5, 12);  // Thriller - R&B
+  listingGenreQuery.run(7, 13);  // good kid, m.A.A.d city - Rap
+  listingGenreQuery.run(2, 14);  // The Dark Side of the Moon - Rock
+  listingGenreQuery.run(6, 15);  // Back to Black - Soul
+  listingGenreQuery.run(7, 16);  // To Pimp a Butterfly - Rap
+  listingGenreQuery.run(8, 17);  // Long Way From Home - Country
+  listingGenreQuery.run(1, 18);  // GUTS - Pop
+  listingGenreQuery.run(1, 19);  // 30 - Pop
+
+  listingGenreQuery.run(1, 20);  // The Rise and Fall of a Midwest Princess - Pop
+  listingGenreQuery.run(3, 21);  // AM - Alternative
+  listingGenreQuery.run(9, 22);  // Blue Train - Jazz
+  listingGenreQuery.run(8, 23);  // Golden Hour - Country
+  listingGenreQuery.run(4, 24);  // Discovery - Electronic
+  listingGenreQuery.run(1, 25);  // SOUR - Pop
+  listingGenreQuery.run(2, 26);  // Led Zeppelin IV - Rock
+  listingGenreQuery.run(5, 27);  // The Miseducation of Lauryn Hill - R&B
+  listingGenreQuery.run(9, 28);  // Kind of Blue - Jazz
+  listingGenreQuery.run(10, 29); // Un Verano Sin Ti - Latin
+
+
+
   // Orders
   const orderQuery = db.prepare(`INSERT INTO Orders (dateCreated, dateShipped, buyerID, orderTotalCost, shippingAddress, billingAddress, orderStatus) VALUES (?, ?, ?, ?, ?, ?, ?)`);
   const orderItemQuery = db.prepare(`INSERT INTO OrderItem (listingID, orderID, price, itemQuantity, orderItemStatus) VALUES (?, ?, ?, ?, ?)`);
@@ -104,7 +160,7 @@ const populateData = db.transaction(() => {
   const order5 = orderQuery.run("2026-10-22 12:00:00", null, buyer1.lastInsertRowid, 4200, address.lastInsertRowid, address.lastInsertRowid, "pending");
   orderItemQuery.run(6, order5.lastInsertRowid, 3800, 1, "pending");
 
-    // Delivered orders for returns
+  // Delivered orders for returns
   // Seller 1: Random Access Memories x1 + Currents x1 = 3800 + 3500
   const order6 = orderQuery.run("2026-10-10 11:00:00", "2026-10-12 09:30:00", buyer2.lastInsertRowid, 7300, address.lastInsertRowid, address.lastInsertRowid, "delivered");
   const order6Item1 = orderItemQuery.run(6, order6.lastInsertRowid, 3800, 1, "delivered");
