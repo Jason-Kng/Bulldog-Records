@@ -39,6 +39,16 @@ export async function getListing(id) {
 
 }
 
+export async function getGenres() {
+  const response = await fetch('/api/listing/genres');
+  return handleResp(response);
+}
+
+export async function getGenreListings(genreID) {
+  const response = await fetch(`/api/listing/genres/${encodeURIComponent(genreID)}/listings`);
+  return handleResp(response);
+}
+
 export async function searchListings(query) {
   const response = await fetch(`/api/listing/search?query=${encodeURIComponent(query)}`);
 
@@ -148,6 +158,5 @@ export async function postReturn(returnObj) {
 
   return data;
 }
-
 
 

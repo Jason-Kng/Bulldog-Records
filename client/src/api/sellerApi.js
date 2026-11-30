@@ -19,6 +19,16 @@ export async function getListing(id) {
   return fetch(`/api/seller/listings/${id}`, { headers: authHeaders() }).then((res) => res.json());
 }
 
+export async function getGenres() {
+  return fetch("/api/listing/genres").then(async (res) => {
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Failed to load genres");
+    }
+    return data;
+  });
+}
+
 export async function addListing(listing) {
   const formData = new FormData();
 
@@ -26,7 +36,7 @@ export async function addListing(listing) {
   formData.append("artist", listing.artist);
   formData.append("releaseDate", listing.releaseDate);
   formData.append("mediaType", listing.mediaType);
-  formData.append("genre", listing.genre);
+  listing.genres.forEach((genreID) => formData.append("genres", genreID));
   formData.append("EAN", listing.EAN);
   formData.append("condition", listing.condition);
   formData.append("stock", listing.stock);
@@ -58,7 +68,7 @@ export async function updateListing(id, listing) {
   formData.append("artist", listing.artist);
   formData.append("releaseDate", listing.releaseDate);
   formData.append("mediaType", listing.mediaType);
-  formData.append("genre", listing.genre);
+  listing.genres.forEach((genreID) => formData.append("genres", genreID));
   formData.append("EAN", listing.EAN);
   formData.append("condition", listing.condition);
   formData.append("stock", listing.stock);
@@ -72,7 +82,13 @@ export async function updateListing(id, listing) {
     method: "PUT",
     headers: { ...authHeaders() },
     body: formData,
-  }).then((res) => res.json());
+  }).then(async (res) => {
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Failed to update listing");
+    }
+    return data;
+  });
 }
 
 
@@ -103,4 +119,3 @@ export async function getReturns() {
 export async function getFinancial() {
   return fetch("/api/seller/financial", { headers: authHeaders() }).then((res) => res.json());
 }
-

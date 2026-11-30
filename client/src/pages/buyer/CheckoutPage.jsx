@@ -64,18 +64,18 @@ function CheckoutPage() {
     if (items.length === 0) {
       setMessage("Your cart is empty");
       return;
-      if (cardNumber.length !== 16) {
-        setMessage("Card number must be 16 digits");
-        return;
-      }
-      if (!/^(0[1-9]|1[0-2])\/\d{4}$/.test(expDate)) {
-        setMessage("Expiration must be MM/YYYY");
-        return;
-      }
-      if (cvv.length < 3) {
-        setMessage("CVV must be 3 or 4 digits");
-        return;
-      }
+    }
+    if (cardNumber.length !== 16) {
+      setMessage("Card number must be 16 digits");
+      return;
+    }
+    if (!/^(0[1-9]|1[0-2])\/\d{4}$/.test(expDate)) {
+      setMessage("Expiration must be MM/YYYY");
+      return;
+    }
+    if (cvv.length < 3) {
+      setMessage("CVV must be 3 or 4 digits");
+      return;
     }
 
     const shipping = { street: street, city: city, state: addrState, zip: zip };

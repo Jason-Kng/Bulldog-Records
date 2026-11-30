@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "../Button";
+import { getGenres } from "../../api/sellerApi";
+import GenreDropdown from "./GenreDropdown";
 
 
 function AddListingForm({ onEnter, onCancel }) {
@@ -8,17 +10,28 @@ function AddListingForm({ onEnter, onCancel }) {
     artist: "",
     releaseDate: "",
     mediaType: "",
-    genre: "",
+    genres: [],
     EAN: "",
     condition: "",
     stock: "",
     price: "",
     photo: "",
   });
+  const [genres, setGenres] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getGenres().then(setGenres).catch((error) => setError(error.message));
+  }, []);
 
   // handle submit function from documentation (https://react.dev/learn/reacting-to-input-with-state, https://react.dev/reference/react-dom/components/form)
   function handleSubmit(e) {
     e.preventDefault();
+    if (form.genres.length === 0) {
+      setError("Select at least one genre");
+      return;
+    }
+    setError("");
     onEnter(form); // call function from addlistingpage
   }
 
@@ -48,6 +61,7 @@ function AddListingForm({ onEnter, onCancel }) {
   return (
 
       <form onSubmit={handleSubmit}>
+      {error && <p role="alert">{error}</p>}
       <p>
         <label>Title * </label>
         <input name="title" value={form.title} maxLength={50} onChange={handleChange} required/>
@@ -70,39 +84,11 @@ function AddListingForm({ onEnter, onCancel }) {
           <option value="other">Other</option>
         </select>
       </p>
-      <p>
-        <label>Genre *</label>
-        <select name="genre" value={form.genre} onChange={handleChange} required>
-          <option value="select">Select</option>
-          <option value="pop">Pop</option>
-          <option value="rock">Rock</option>
-          <option value="r&b">R&B</option>
-          <option value="disco">Disco</option>
-          <option value="classic">Classic</option>
-          <option value="soul">Soul</option>
-          <option value="jazz">Jazz</option>
-          <option value="blues">Blues</option>
-          <option value="country">Country</option>
-          <option value="folk">Folk</option>
-          <option value="indie">Indie</option>
-          <option value="alternative">Alternative</option>
-          <option value="metal">Metal</option>
-          <option value="punk">Punk</option>
-          <option value="funk">Funk</option>
-          <option value="reggae">Reggae</option>
-          <option value="latin">Latin</option>
-          <option value="reggaeton">Reggaeton</option>
-          <option value="electronic">Electronic</option>
-          <option value="techno">Techno</option>
-          <option value="house">House</option>
-          <option value="soundtrack">Soundtrack</option>
-          <option value="gospel">Gospel</option>
-          <option value="world">World Music</option>
-          <option value="new-age">New Age</option>
-          <option value="rap">Rap</option>
-          <option value="other">Other</option>
-        </select>
-      </p>
+      <GenreDropdown
+        genres={genres}
+        selectedGenres={form.genres}
+        onChange={(genres) => setForm({ ...form, genres })}
+      />
       <p>
         <label>EAN (13 digits)</label>
         <input name="EAN" type="text" pattern="\d{13}" value={form.EAN} onChange={handleChange} />

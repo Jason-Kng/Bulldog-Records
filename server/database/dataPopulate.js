@@ -97,6 +97,16 @@ const populateData = db.transaction(() => {
   genreQuery.run("Reggae");
   genreQuery.run("Soundtrack");
   genreQuery.run("Hip-Hop");
+  genreQuery.run("Disco");
+  genreQuery.run("Indie");
+  genreQuery.run("Funk");
+  genreQuery.run("Reggaeton");
+  genreQuery.run("Techno");
+  genreQuery.run("House");
+  genreQuery.run("Gospel");
+  genreQuery.run("World Music");
+  genreQuery.run("New Age");
+  genreQuery.run("Other");
 
   const listingGenreQuery = db.prepare(`INSERT INTO ListingGenre (genreID, listingID) VALUES (?, ?)`);
   listingGenreQuery.run(1, 1);   // Gold: Greatest Hits - Pop
