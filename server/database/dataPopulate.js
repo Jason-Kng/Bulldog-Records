@@ -12,6 +12,12 @@ const populateData = db.transaction(() => {
   const user7 = userQuery.run("Seller 4", "seller4@bulldogrecords.com", "seller");
   const user8 = userQuery.run("Admin", "admin@bulldogrecords.com", "admin");
   const user9 = userQuery.run("Seller 5", "seller5@bulldogrecords.com", "seller");
+  const user10 = userQuery.run("Seller 6", "seller6@bulldogrecords.com", "seller");
+  const user11 = userQuery.run("Seller 7", "seller7@bulldogrecords.com", "seller");
+  const user12 = userQuery.run("Seller 8", "seller8@bulldogrecords.com", "seller");
+  const user13 = userQuery.run("Seller 9", "seller9@bulldogrecords.com", "seller");
+  const user14 = userQuery.run("Seller 10", "seller10@bulldogrecords.com", "seller");
+  const user15 = userQuery.run("Buyer 4", "buyer4@bulldogrecords.com", "buyer");
 
   const loginQuery = db.prepare(`INSERT INTO Login (userID, passwordHash) VALUES (?, ?)`);
   loginQuery.run(user.lastInsertRowid, "$2b$10$NpBl0ggsyxlOa9jXjjYe5eJBR8DYFnMMIT7zaKLOik9Slg/u/hgNe");
@@ -23,6 +29,12 @@ const populateData = db.transaction(() => {
   loginQuery.run(user7.lastInsertRowid, "$2b$10$NpBl0ggsyxlOa9jXjjYe5eJBR8DYFnMMIT7zaKLOik9Slg/u/hgNe");
   loginQuery.run(user8.lastInsertRowid, "$2b$10$NpBl0ggsyxlOa9jXjjYe5eJBR8DYFnMMIT7zaKLOik9Slg/u/hgNe");
   loginQuery.run(user9.lastInsertRowid, "$2b$10$NpBl0ggsyxlOa9jXjjYe5eJBR8DYFnMMIT7zaKLOik9Slg/u/hgNe");
+  loginQuery.run(user10.lastInsertRowid, "$2b$10$NpBl0ggsyxlOa9jXjjYe5eJBR8DYFnMMIT7zaKLOik9Slg/u/hgNe");
+  loginQuery.run(user11.lastInsertRowid, "$2b$10$NpBl0ggsyxlOa9jXjjYe5eJBR8DYFnMMIT7zaKLOik9Slg/u/hgNe");
+  loginQuery.run(user12.lastInsertRowid, "$2b$10$NpBl0ggsyxlOa9jXjjYe5eJBR8DYFnMMIT7zaKLOik9Slg/u/hgNe");
+  loginQuery.run(user13.lastInsertRowid, "$2b$10$NpBl0ggsyxlOa9jXjjYe5eJBR8DYFnMMIT7zaKLOik9Slg/u/hgNe");
+  loginQuery.run(user14.lastInsertRowid, "$2b$10$NpBl0ggsyxlOa9jXjjYe5eJBR8DYFnMMIT7zaKLOik9Slg/u/hgNe");
+  loginQuery.run(user15.lastInsertRowid, "$2b$10$NpBl0ggsyxlOa9jXjjYe5eJBR8DYFnMMIT7zaKLOik9Slg/u/hgNe");
 
 
   // Address
@@ -34,14 +46,20 @@ const populateData = db.transaction(() => {
   const seller1 = sellerQuery.run(user.lastInsertRowid, address.lastInsertRowid, "approved")
   const seller2 = sellerQuery.run(user2.lastInsertRowid, address.lastInsertRowid, "approved")
   const seller3 = sellerQuery.run(user6.lastInsertRowid, address.lastInsertRowid, "approved")
-  const seller4 = sellerQuery.run(user7.lastInsertRowid, address.lastInsertRowid, "pending")
-  const seller5 = sellerQuery.run(user9.lastInsertRowid, address.lastInsertRowid, "pending")
+  const seller4 = sellerQuery.run(user7.lastInsertRowid, address.lastInsertRowid, "approved")
+  const seller5 = sellerQuery.run(user9.lastInsertRowid, address.lastInsertRowid, "approved")
+  const seller6 = sellerQuery.run(user10.lastInsertRowid, address.lastInsertRowid, "approved")
+  const seller7 = sellerQuery.run(user11.lastInsertRowid, address.lastInsertRowid, "approved")
+  const seller8 = sellerQuery.run(user12.lastInsertRowid, address.lastInsertRowid, "approved")
+  const seller9 = sellerQuery.run(user13.lastInsertRowid, address.lastInsertRowid, "approved")
+  const seller10 = sellerQuery.run(user14.lastInsertRowid, address.lastInsertRowid, "approved")
 
   // Buyer
   const buyerQuery = db.prepare(`INSERT INTO Buyer (userID, shippingAddressID) VALUES (?, ?)`)
   const buyer1 = buyerQuery.run(user3.lastInsertRowid, address.lastInsertRowid)
   const buyer2 = buyerQuery.run(user4.lastInsertRowid, address.lastInsertRowid)
   const buyer3 = buyerQuery.run(user5.lastInsertRowid, address.lastInsertRowid)
+  const buyer4 = buyerQuery.run(user15.lastInsertRowid, address.lastInsertRowid)
 
   // Listing
   const listingQuery = db.prepare(`INSERT INTO Listing (sellerID, title, artist, releaseDate, mediaType, genre, EAN, condition, stock, price, listingStatus, photo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
@@ -76,6 +94,28 @@ const populateData = db.transaction(() => {
   listingQuery.run(seller3.lastInsertRowid, "The Miseducation of Lauryn Hill", "Lauryn Hill", "1998-08-25", "cd", "R&B", "074646902225", "new", 3, 1800, "active", "/uploads/1793886327537.jpg");
   listingQuery.run(seller3.lastInsertRowid, "Kind of Blue", "Miles Davis", "1959-08-17", "vinyl", "jazz", "888751119517", "used", 2, 2600, "active", "/uploads/1793886349017.jpg");
   listingQuery.run(seller3.lastInsertRowid, "Un Verano Sin Ti", "Bad Bunny", "2022-05-06", "vinyl", "latin", null, "new", 4, 3500, "active", "/uploads/1793886362846.png");
+
+  listingQuery.run(seller4.lastInsertRowid, "Rock 'N Soul Part 1", "Daryl Hall John Oates", "1983-10-18", "vinyl", "Rock", null, "used", 2, 3500, "active", "/uploads/rnsp1.jpg");
+  listingQuery.run(seller4.lastInsertRowid, "Madvilliany", "MF Doom", "2004-03-19", "cd", "Hip-Hop", null, "new", 2, 10000, "active", "/uploads/Madvillainy_cover.png");
+
+  listingQuery.run(seller5.lastInsertRowid, "In The Court Of The Crimson King", "King Crimson", "1969-11-18", "vinyl", "Rock", null, "used", 2, 3400, "active", "/uploads/itcck.jpeg");
+  listingQuery.run(seller5.lastInsertRowid, "Islands", "King Crimson", "1971-11-18", "vinyl", "Rock", null, "used", 1, 3900, "active", "/uploads/islands.jpg");
+
+  listingQuery.run(seller6.lastInsertRowid, "Selling England By The Pound", "Genesis", "1973-11-18", "vinyl", "Rock", null, "used", 1, 3200, "active", "/uploads/GenesisSellingEngland.jpg");
+  listingQuery.run(seller6.lastInsertRowid, "The Rainbow Goblins", "Masayoshi Takanaka", "2025-10-29", "vinyl", "Jazz", null, "new", 1, 6400, "active", "/uploads/R-35489011-1769023200-1039.jpg");
+
+  listingQuery.run(seller7.lastInsertRowid, "Superunknown", "Soundgarden", "2014-05-30", "vinyl", "Rock", null, "used", 1, 3500, "active", "/uploads/Superunknown.jpg");
+  listingQuery.run(seller7.lastInsertRowid, "Jazz Is For Ordinary People", "Berlioz", "2023-06-23", "vinyl", "Jazz", null, "new", 1, 6000, "active", "/uploads/jazz.jpg");
+
+  listingQuery.run(seller8.lastInsertRowid, "Call Me If You Get Lost: The Estate Sale", "Tyler, The Creator", "2023-08-25", "vinyl", "Hip-Hop", null, "new", 1, 4600, "active", "/uploads/cmifygt.jpg");
+  listingQuery.run(seller8.lastInsertRowid, "More Life", "Drake", "2024-08-25", "vinyl", "Hip-Hop", null, "new", 1, 8600, "active", "/uploads/Drake_-_More_Life_cover.jpg");
+
+  listingQuery.run(seller9.lastInsertRowid, "Awaken, My Love!", "Childish Gambino", "2022-01-26", "vinyl", "Hip-Hop", null, "new", 1, 4000, "active", "/uploads/Childish_Gambino_-_Awaken,_My_Love!.png");
+  listingQuery.run(seller9.lastInsertRowid, "Live On Red Barn Radio I & II", "Tyler Childers", "2018-01-26", "vinyl", "Country", null, "new", 1, 2000, "active", "/uploads/redbarn.jpg");
+
+  listingQuery.run(seller10.lastInsertRowid, "Hawaii: Part II", "Miracle Musical", "2023-01-26", "vinyl", "Electronic", null, "new", 1, 13800, "active", "/uploads/hawaii.jpg");
+  listingQuery.run(seller10.lastInsertRowid, "$10 Cowboy", "Charley Crockett", "2024-05-26", "vinyl", "Country", null, "new", 1, 2400, "active", "/uploads/Charley_Crockett_-_$10_Cowboy.png");
+
 
   // Genres
   const genreQuery = db.prepare(`INSERT INTO Genre (genre) VALUES (?)`);
@@ -141,6 +181,41 @@ const populateData = db.transaction(() => {
   listingGenreQuery.run(9, 28);  // Kind of Blue - Jazz
   listingGenreQuery.run(10, 29); // Un Verano Sin Ti - Latin
 
+  listingGenreQuery.run(1, 30);  // Rock 'N Soul Part 1 - Pop
+  listingGenreQuery.run(2, 30);  // Rock
+  listingGenreQuery.run(6, 30);  // Soul
+  listingGenreQuery.run(18, 31); // Madvilliany - Hip-Hop
+  listingGenreQuery.run(9, 31);  // Jazz
+
+  listingGenreQuery.run(2, 32);  // In The Court Of The Crimson King - Rock
+  listingGenreQuery.run(2, 33);  // Islands - Rock
+  listingGenreQuery.run(2, 34);  // Selling England By The Pound - Rock
+  listingGenreQuery.run(2, 35);  // The Rainbow Goblins - Rock
+  listingGenreQuery.run(9, 35);  // Jazz
+  listingGenreQuery.run(2, 36);  // Superunknown - Rock
+  listingGenreQuery.run(3, 36);  // Alternative
+  listingGenreQuery.run(4, 37);  // Jazz Is For Ordinary People - Electronic
+  listingGenreQuery.run(9, 37);  // Jazz
+
+  listingGenreQuery.run(5, 38);  // Call Me If You Get Lost: The Estate Sale - R&B
+  listingGenreQuery.run(9, 38);  // Jazz
+  listingGenreQuery.run(6, 38);  // Soul
+  listingGenreQuery.run(18, 38); // Hip-Hop
+  listingGenreQuery.run(6, 39);  // More Life - Soul
+  listingGenreQuery.run(18, 39); // Hip-Hop
+  listingGenreQuery.run(5, 39);  // R&B
+  listingGenreQuery.run(5, 40);  // Awaken, My Love! - R&B
+  listingGenreQuery.run(6, 40);  // Soul
+  listingGenreQuery.run(21, 40); // Funk
+  listingGenreQuery.run(15, 41); // Live On Red Barn Radio I & II - Folk
+  listingGenreQuery.run(8, 41);  // Country
+  listingGenreQuery.run(4, 42);  // Hawaii: Part II - Electronic
+  listingGenreQuery.run(1, 42);  // Pop
+  listingGenreQuery.run(2, 42);  // Rock
+  listingGenreQuery.run(15, 42); // Folk
+  listingGenreQuery.run(15, 43); // $10 Cowboy - Folk
+  listingGenreQuery.run(8, 43);  // Country
+
 
 
   // Orders
@@ -159,15 +234,14 @@ const populateData = db.transaction(() => {
 
   // Seller 2, order 3 (delivered): Thriller x1 + good kid x2 = 2900 + 3200
   const order3 = orderQuery.run("2026-10-05 16:45:00", "2026-10-07 10:20:00", buyer3.lastInsertRowid, 6100, address.lastInsertRowid, address.lastInsertRowid, "delivered");
-  orderItemQuery.run(1, order3.lastInsertRowid, 2900, 1, "delivered");
-  orderItemQuery.run(2, order3.lastInsertRowid, 1600, 2, "delivered");
+  const order3Item1 = orderItemQuery.run(12, order3.lastInsertRowid, 2900, 1, "delivered");
+  orderItemQuery.run(13, order3.lastInsertRowid, 1600, 2, "delivered");
 
-  // Seller 2, order 4 (pending): Dark Side of the Moon x1 = 4200
+  // Seller 2, order 4 (canceled): Dark Side of the Moon x1 = 4200
   const order4 = orderQuery.run("2026-10-22 12:00:00", null, buyer1.lastInsertRowid, 4200, address.lastInsertRowid, address.lastInsertRowid, "canceled");
-  orderItemQuery.run(8, order4.lastInsertRowid, 4200, 1, "canceled");
-  orderItemQuery.run(9, order4.lastInsertRowid, 4200, 1, "canceled");
+  orderItemQuery.run(14, order4.lastInsertRowid, 4200, 1, "canceled");
 
-  const order5 = orderQuery.run("2026-10-22 12:00:00", null, buyer1.lastInsertRowid, 4200, address.lastInsertRowid, address.lastInsertRowid, "pending");
+  const order5 = orderQuery.run("2026-10-22 12:00:00", null, buyer1.lastInsertRowid, 3800, address.lastInsertRowid, address.lastInsertRowid, "pending");
   orderItemQuery.run(6, order5.lastInsertRowid, 3800, 1, "pending");
 
   // Delivered orders for returns
@@ -186,6 +260,10 @@ const populateData = db.transaction(() => {
   const order8Item1 = orderItemQuery.run(13, order8.lastInsertRowid, 1600, 1, "delivered");
   const order8Item2 = orderItemQuery.run(14, order8.lastInsertRowid, 4200, 1, "delivered");
 
+  // Buyer 4 purchase history: Blue Train x1 = 2800
+  const order9 = orderQuery.run("2026-10-18 10:30:00", "2026-10-20 09:00:00", buyer4.lastInsertRowid, 2800, address.lastInsertRowid, address.lastInsertRowid, "delivered");
+  orderItemQuery.run(22, order9.lastInsertRowid, 2800, 1, "delivered");
+
   // Returns
   const returnQuery = db.prepare(`INSERT INTO Returns (orderID, orderItemID, buyerID, reason, returnQuantity, returnStatus, dateRequested) VALUES (?, ?, ?, ?, ?, ?, ?)`);
 
@@ -195,7 +273,8 @@ const populateData = db.transaction(() => {
 
   // Seller 2 returns
   returnQuery.run(order7.lastInsertRowid, order7Item1.lastInsertRowid, buyer3.lastInsertRowid, "The record has scratches that were not mentioned in the listing.", 1, "refunded", "2026-10-30 09:00:00");
-  returnQuery.run(order7.lastInsertRowid, order7Item2.lastInsertRowid, buyer3.lastInsertRowid, "I ordered two copies by mistake and only need one.", 1, "refunded", "2026-10-22 16:25:00");
+  returnQuery.run(order7.lastInsertRowid, order7Item2.lastInsertRowid, buyer3.lastInsertRowid, "I ordered two copies by mistake and only need one.", 1, "pending", "2026-10-22 16:25:00");
+  returnQuery.run(order3.lastInsertRowid, order3Item1.lastInsertRowid, buyer3.lastInsertRowid, "I no longer need this record.", 1, "rejected", "2026-10-21 11:30:00");
   returnQuery.run(order8.lastInsertRowid, order8Item2.lastInsertRowid, buyer1.lastInsertRowid, "The case was cracked when the package arrived.", 1, "refunded", "2026-10-25 12:10:00");
 
   const updateReturnedItems = db.prepare(`
@@ -207,7 +286,6 @@ const populateData = db.transaction(() => {
   updateReturnedItems.run(order6Item1.lastInsertRowid);
   updateReturnedItems.run(order6Item2.lastInsertRowid);
   updateReturnedItems.run(order7Item1.lastInsertRowid);
-  updateReturnedItems.run(order7Item2.lastInsertRowid);
   updateReturnedItems.run(order8Item2.lastInsertRowid);
 
   console.log("Data population complete.")
