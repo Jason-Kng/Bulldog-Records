@@ -7,6 +7,8 @@ import cartRouter from "./routes/cart.js";
 import currentSeller from "./middleware/tempSeller.js";
 import 'dotenv/config';
 import cors from 'cors';
+import { createServer } from 'http';
+import { Server } from 'socket.io';
 
 import sellerApprovalRouter from './routes/sellerApproval.js';
 import adminRouter from './routes/admin.js';
@@ -33,6 +35,17 @@ app.use('/api/admin', adminListingsRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/returns', returnRouter);
 
-app.listen(port, () => {
+const httpServer = createServer(app);
+const io = new Server(httpServer);
+
+app.set("io", io);
+
+io.on("connection", (socket) => {
+  socket.on("watchOrder", (orderID) => {
+    socket.join(`order:${orderID}`);
+  });
+});
+
+httpServer.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });

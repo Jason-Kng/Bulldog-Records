@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getOrder } from "../../api/buyerApi";
+import { io } from "socket.io-client";
 import "./OrderDetails.css";
 
 
@@ -26,6 +27,18 @@ function OrderDetails() {
 
     fetchOrder();
   }, [params.id, navigate]);
+
+  useEffect(() => {
+    const socket = io();
+    socket.emit("watchOrder", params.id);
+
+    socket.on("orderUpdated", async () => {
+      const data = await getOrder(params.id);
+      setOrder(data);
+    });
+
+    return () => socket.disconnect();
+  }, [params.id]);
 
   const order = orders[0];
   console.log("Orders: ", orders);
