@@ -275,6 +275,9 @@ router.patch("/orders/:id/cancel", requireAdmin, (req, res) => {
             error: "Order not found or is no longer pending."
         });
     }
-
+    req.app.get("io").to(`order:${req.params.id}`).emit("orderUpdated", {
+            orderID: Number(req.params.id),
+            orderStatus: "canceled",
+        });
     res.json({ message: "Order and all items canceled successfully." });
 });
