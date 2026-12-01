@@ -9,6 +9,21 @@ import requireActive from '../middleware/requireActive.js';
 
 const router = express.Router();
 
+function getSelectedGenres(genres) {
+  const genreIDs = [...new Set(Array.isArray(genres) ? genres : [genres])];
+  const query = db.prepare("SELECT * FROM Genre WHERE genreID = ?");
+  return genreIDs.map((genreID) => {
+    if (typeof genreID !== "string" || !/^[1-9]\d*$/.test(genreID)) {
+      throw new Error("Select at least one valid genre");
+    }
+    const genre = query.get(genreID);
+    if (!genre) {
+      throw new Error("Select at least one valid genre");
+    }
+    return genre;
+  });
+}
+
 // routes for seller
 
 // get seller
@@ -41,10 +56,10 @@ router.get("/", (req, res) => {
 router.post("/listings", requireApproved, requireActive, upload.single("photo"), (req, res) => {
 
   // db fields
-  const { title, artist, releaseDate, mediaType, genre, EAN, condition, stock, price } = req.body;
+  const { title, artist, releaseDate, mediaType, genres, EAN, condition, stock, price } = req.body;
 
   // check required fields are there
-  if (!title || !artist || !mediaType || !genre || !condition || !price || !req.file) {
+  if (!title || !artist || !mediaType || !condition || !price || !req.file) {
     return res.status(400).json({ error: "Required fields are missing" });
   }
 
@@ -80,11 +95,20 @@ router.post("/listings", requireApproved, requireActive, upload.single("photo"),
 
   // create entry in db
   try {
-
-
-    
-    const query = db.prepare(`INSERT INTO Listing (sellerID, title, artist, releaseDate, mediaType, genre, EAN, condition, stock, price, listingStatus, photo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-    const values = query.run(req.sellerID, title, artist, releaseDate || null, mediaType, genre, EAN || null, condition, stock || 0, priceInCents, listingStatus, photoPath)
+    const selectedGenres = getSelectedGenres(genres);
+    if (selectedGenres.length === 0) {
+      return res.status(400).json({ error: "Select at least one valid genre" });
+    }
+    const createListing = db.transaction(() => {
+      const query = db.prepare(`INSERT INTO Listing (sellerID, title, artist, releaseDate, mediaType, genre, EAN, condition, stock, price, listingStatus, photo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+      const values = query.run(req.sellerID, title, artist, releaseDate || null, mediaType, selectedGenres[0].genre, EAN || null, condition, stock || 0, priceInCents, listingStatus, photoPath);
+      const genreQuery = db.prepare("INSERT INTO ListingGenre (listingID, genreID) VALUES (?, ?)");
+      selectedGenres.forEach((genre) => {
+        genreQuery.run(values.lastInsertRowid, genre.genreID);
+      });
+      return values;
+    });
+    const values = createListing();
 
     res.status(201).json({ listingID: values.lastInsertRowid });
   }
@@ -115,10 +139,10 @@ router.get("/listings", (req, res) => {
 router.put("/listings/:id", requireApproved, upload.single("photo"), (req, res) => {
   // db fields
   let photoPath = req.body.photo;
-  const { title, artist, releaseDate, mediaType, genre, EAN, condition, stock, price } = req.body;
+  const { title, artist, releaseDate, mediaType, genres, EAN, condition, stock, price } = req.body;
 
   // check required fields are there
-  if (!title || !artist || !mediaType || !genre || !condition || !price) {
+  if (!title || !artist || !mediaType || !condition || !price) {
     return res.status(400).json({ error: "Required fields are missing" });
   }
 
@@ -127,9 +151,27 @@ router.put("/listings/:id", requireApproved, upload.single("photo"), (req, res) 
   }
 
   try {
+    const selectedGenres = getSelectedGenres(genres);
+    if (selectedGenres.length === 0) {
+      return res.status(400).json({ error: "Select at least one valid genre" });
+    }
     const priceInCents = Math.round(Number(price) * 100);
-    const query = db.prepare(`UPDATE Listing SET title = ?, artist = ?, releaseDate = ?, mediaType = ?, genre = ?, EAN = ?, condition = ?, stock = ?, price = ?, photo = ? WHERE listingID = ? AND sellerID = ? AND listingStatus != 'removed'`);
-    const values = query.run(title, artist, releaseDate || null, mediaType, genre, EAN || null, condition, stock || 0, priceInCents, photoPath, req.params.id, req.sellerID)
+    const updateListing = db.transaction(() => {
+      const query = db.prepare(`UPDATE Listing SET title = ?, artist = ?, releaseDate = ?, mediaType = ?, genre = ?, EAN = ?, condition = ?, stock = ?, price = ?, photo = ? WHERE listingID = ? AND sellerID = ? AND listingStatus != 'removed'`);
+      const values = query.run(title, artist, releaseDate || null, mediaType, selectedGenres[0].genre, EAN || null, condition, stock || 0, priceInCents, photoPath, req.params.id, req.sellerID);
+      if (values.changes === 0) {
+        return false;
+      }
+      db.prepare("DELETE FROM ListingGenre WHERE listingID = ?").run(req.params.id);
+      const genreQuery = db.prepare("INSERT INTO ListingGenre (listingID, genreID) VALUES (?, ?)");
+      selectedGenres.forEach((genre) => {
+        genreQuery.run(req.params.id, genre.genreID);
+      });
+      return true;
+    });
+    if (!updateListing()) {
+      return res.status(404).json({ error: "Listing not found" });
+    }
 
     // would send like updated: 10, confirming update to the listing
     res.status(200).json({ updated: req.params.id });
@@ -164,6 +206,17 @@ router.get("/listings/:id", (req, res) => {
   }
 
   listing.price = listing.price / 100;
+
+  const genres = db.prepare(`
+    SELECT Genre.* FROM ListingGenre
+    JOIN Genre ON ListingGenre.genreID = Genre.genreID
+    WHERE ListingGenre.listingID = ?
+    ORDER BY Genre.genreID
+  `).all(req.params.id);
+  listing.genreIDs = genres.map((genre) => genre.genreID);
+  if (genres.length > 0) {
+    listing.genre = genres.map((genre) => genre.genre).join(", ");
+  }
 
   res.json(listing);
 });

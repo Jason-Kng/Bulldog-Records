@@ -1,0 +1,74 @@
+.genre-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+}
+
+.genre-dropdown {
+  position: relative;
+  width: min(420px, 100%);
+}
+
+.genre-dropdown summary {
+  border: 1px solid black;
+  border-radius: 10px;
+  background-color: var(--light-gray);
+  color: var(--text);
+  height: 42px;
+  padding: 10px 30px 10px 15px;
+  font: 500 13.3333px Arial, sans-serif;
+  line-height: 20px;
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.genre-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.genre-dropdown summary::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.genre-dropdown-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid black;
+  border-radius: 10px;
+  background-color: var(--light-gray);
+  color: var(--text);
+  box-shadow: 0 4px 8px #0002;
+}
+
+.genre-dropdown-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.genre-dropdown .genre-dropdown-option input {
+  width: auto;
+  height: auto;
+  padding: 0;
+}

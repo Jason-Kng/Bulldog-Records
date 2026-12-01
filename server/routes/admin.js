@@ -151,6 +151,15 @@ router.get("/manage-listings/:id", requireAdmin, (req, res) => {
   }
 
   listing.price = listing.price / 100;
+  const genres = db.prepare(`
+    SELECT Genre.genre FROM ListingGenre
+    JOIN Genre ON ListingGenre.genreID = Genre.genreID
+    WHERE ListingGenre.listingID = ?
+    ORDER BY Genre.genreID
+  `).all(req.params.id);
+  if (genres.length > 0) {
+    listing.genre = genres.map((genre) => genre.genre).join(", ");
+  }
   res.json(listing);
 });
 

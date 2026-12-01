@@ -29,6 +29,20 @@ router.get('/listings/pending', requireAdmin, (req, res) => {
             ORDER BY Listing.listingID
         `).all();
 
+        const genres = db.prepare(`
+            SELECT ListingGenre.listingID, Genre.genre FROM ListingGenre
+            JOIN Genre ON ListingGenre.genreID = Genre.genreID
+            JOIN Listing ON ListingGenre.listingID = Listing.listingID
+            WHERE Listing.listingStatus = 'pending'
+            ORDER BY Genre.genreID
+        `).all();
+        listings.forEach((listing) => {
+            const listingGenres = genres.filter((genre) => genre.listingID === listing.listingID);
+            if (listingGenres.length > 0) {
+                listing.genre = listingGenres.map((genre) => genre.genre).join(", ");
+            }
+        });
+
         res.json(listings);
     } catch (error) {
         console.error('Error retrieving pending listings:', error);

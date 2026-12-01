@@ -43,3 +43,25 @@
 .listing-scroll .card-container:hover {
   cursor: pointer;
 }
+
+.genre-scroll .genre-box {
+  display: flex;
+  flex: 0 0 180px;
+  min-height: 120px;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border: 1px solid var(--text);
+  border-radius: 10px;
+  background-color: var(--light-gray);
+  color: var(--text);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.genre-scroll .genre-box:hover,
+.genre-scroll .genre-box:focus-visible {
+  background-color: var(--accent-bg);
+  color: white;
+}

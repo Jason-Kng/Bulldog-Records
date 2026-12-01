@@ -66,6 +66,16 @@ CREATE TABLE IF NOT EXISTS "Listing" (
     "removedDate" TEXT,
     PRIMARY KEY("listingID")
 );
+CREATE TABLE IF NOT EXISTS "Genre" (
+  "genreID" INTEGER,
+  "genre" TEXT NOT NULL UNIQUE,
+  PRIMARY KEY("genreID")
+);
+CREATE TABLE IF NOT EXISTS "ListingGenre" (
+ "listingID" INTEGER NOT NULL REFERENCES Listing(listingID) ON DELETE CASCADE,
+ "genreID" INTEGER NOT NULL REFERENCES Genre(genreID),
+  PRIMARY KEY("listingID", "genreID")
+);
 CREATE TABLE IF NOT EXISTS "Cart" (
     "cartID"    INTEGER,
     "buyerID" INTEGER NOT NULL UNIQUE REFERENCES Buyer(buyerID) on DELETE CASCADE,
