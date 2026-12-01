@@ -256,8 +256,8 @@ function CheckoutPage() {
               <input
                 type="text"
                 inputMode="numeric"
-                maxLength={19}
-                placeholder="1234 5678 9012 3456"
+                maxLength={16}
+                placeholder="1234567812345678"
                 value={cardNumber}
                 onChange={(e) =>
                   setCardNumber(e.target.value.replace(/\D/g, ""))
