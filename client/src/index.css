@@ -12,6 +12,14 @@
   --social-bg: #F3EAEB;
   --surface: #FFFFFF;
 
+  /* Preserve the dashboard's original light-mode palette. */
+  --dashboard-text: #202938;
+  --dashboard-muted: #657080;
+  --dashboard-border: #dfe3e8;
+  --dashboard-link: #2456a6;
+  --dashboard-shadow: 0 6px 20px rgb(0 0 0 / 8%);
+  --dropdown-shadow: 0 4px 8px #0002;
+
   --shadow:
     rgba(93, 23, 37, 0.12) 0 10px 15px -3px,
     rgba(93, 23, 37, 0.06) 0 4px 6px -2px;
@@ -42,6 +50,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
+
     /* Backgrounds */
     --bg: #171819;
     --surface: #242426;
@@ -55,6 +65,13 @@
 
     /* Borders */
     --border: #766F69;
+
+    --dashboard-text: var(--text);
+    --dashboard-muted: var(--text-muted);
+    --dashboard-border: var(--border);
+    --dashboard-link: var(--blue);
+    --dashboard-shadow: var(--shadow);
+    --dropdown-shadow: var(--shadow);
 
     /* Accents */
     --accent: #E5DAC9;

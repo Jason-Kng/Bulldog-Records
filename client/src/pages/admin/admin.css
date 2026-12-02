@@ -17,7 +17,7 @@
 .users-page-status {
   font-weight: bold;
   text-transform: uppercase;
-  border: 1px solid black;
+  border: 1px solid var(--border);
   width: fit-content;
   padding: 5px 10px;
   border-radius: 8px;

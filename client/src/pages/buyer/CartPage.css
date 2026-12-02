@@ -77,7 +77,7 @@
   border: none;
   border-radius: 6px;
 
-  background-color: var(--accent);
+  background-color: var(--accent-bg);
   color: white;
 
   font-size: 16px;

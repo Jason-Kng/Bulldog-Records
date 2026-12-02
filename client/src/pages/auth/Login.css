@@ -9,7 +9,7 @@
 }
 
 .login-page-container form input {
-  border: 1px solid black;
+  border: 1px solid var(--border);
   background-color: var(--light-gray);
   padding-top: 10px;
   padding-bottom: 10px;

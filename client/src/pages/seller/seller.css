@@ -339,7 +339,7 @@ a {
 }
 
 .add-listing-form form input {
-  border: 1px solid black;
+  border: 1px solid var(--border);
   background-color: var(--light-gray);
   padding-top: 10px;
   padding-bottom: 10px;
@@ -353,7 +353,7 @@ a {
 }
 
 .add-listing-form form select {
-  border: 1px solid black;
+  border: 1px solid var(--border);
   background-color: var(--light-gray);
   padding-top: 10px;
   padding-bottom: 10px;
