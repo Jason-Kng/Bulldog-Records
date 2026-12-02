@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 // import Button from "../../components/Button";
 import { getReturns } from "../../api/sellerApi";
 import { useNavigate } from "react-router-dom";
+import { io } from "socket.io-client";
 import './seller.css';
 
 // this file may be replaced after
@@ -16,6 +17,15 @@ function SellerReturnsPage() {
     getReturns()
       .then((data) => setReturns(data))
       .catch((err) => alert(err.message));
+  }, []);
+  useEffect(() => {
+    const socket = io({ auth: { token: localStorage.getItem("accessToken") } });
+
+    socket.on("refundCreated", () => {
+      getReturns().then((data) => setReturns(data));
+    });
+
+    return () => socket.disconnect();
   }, []);
 
   if (!returns) {
