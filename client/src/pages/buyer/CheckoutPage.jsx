@@ -19,6 +19,7 @@ function CheckoutPage() {
   const [expDate, setExpDate] = useState("");
   const [cardHolderName, setCardHolderName] = useState("");
   const [cvv, setCVV] = useState("");
+  const [taxRates, setTaxRates] = useState({});
 
   const [message, setMessage] = useState("");
 
@@ -50,7 +51,13 @@ function CheckoutPage() {
       .catch(() => setMessage("Something went wrong. Try again."));
   }, []);
 
-  const taxRate = 0.07;
+  useEffect(() => {
+    fetch("/api/cart/tax-rates")
+      .then((res) => res.json())
+      .then((data) => setTaxRates(data));
+  }, []);
+
+  const taxRate = taxRates[addrState] || 0;
 
   let subTotal = 0;
   for (const item of items) {
@@ -165,12 +172,12 @@ function CheckoutPage() {
             <br />
             <p>
               <label>State*</label>
-              <input
-                type="text"
-                value={addrState}
-                onChange={(e) => setAddrState(e.target.value)}
-                required
-              />
+                <select value={addrState} onChange={(e) => setAddrState(e.target.value)} required>
+                <option value="">Select a state</option>
+                {Object.keys(taxRates).sort().map((code) => (
+                <option key={code} value={code}>{code}</option>
+                ))}
+              </select>
             </p>
             <br />
             <p>

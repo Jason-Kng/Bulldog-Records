@@ -1,6 +1,7 @@
 import express from "express";
 import db from "../database/database.js";
 import authenticateToken from "../middleware/auth.js";
+import taxRates from "../taxRates.js";
 
 const router = express.Router();
 
@@ -25,7 +26,9 @@ router.get("/", authenticateToken, (req, res) => {
     .all(cart.cartID);
   res.json(items);
 });
-
+router.get("/tax-rates", (req, res) => {
+  res.json(taxRates);
+});
 router.post("/items", authenticateToken, (req, res) => {
   const listingID = req.body.listingID;
   const quantity = Number(req.body.quantity);
@@ -184,8 +187,10 @@ router.post("/checkout", authenticateToken, (req, res) => {
     });
   }
 
-  const taxRate = 0.07;
-
+  const taxRate = TAX_RATES[shipping.state];
+  if (taxRate === undefined) {
+    return res.status(400).json({ message: "Please select a valid shipping state" });
+  }
   let subTotal = 0;
   for (const item of items) {
     subTotal = subTotal + item.price * item.itemQuantity;
@@ -241,6 +246,17 @@ router.post("/checkout", authenticateToken, (req, res) => {
 
   try {
     const orderID = finishCheckout();
+    const sellers = db.prepare(`
+      SELECT DISTINCT Seller.userID FROM OrderItem
+      JOIN Listing ON OrderItem.listingID = Listing.listingID
+      JOIN Seller ON Listing.sellerID = Seller.sellerID
+      WHERE OrderItem.orderID = ?
+    `).all(orderID);
+    for (const seller of sellers) {
+      req.app.get("io").to(`user:${seller.userID}`).emit("newOrder", {
+        orderID: orderID,
+      });
+    }
     return res.status(200).json({
       message: "Checkout complete",
       orderID: orderID,
