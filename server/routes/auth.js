@@ -9,8 +9,7 @@ router.post('/login', async (req, res) => {
   // Authenticate
   const { email, password } = req.body;
 
-  // Need to check if they are in the correct format
-  if (!email || !password) {
+  if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
     return res.status(401).json({ message: 'Invalid email or password' });
   }
 
@@ -19,7 +18,7 @@ router.post('/login', async (req, res) => {
   FROM User 
   JOIN Login ON User.userID = Login.userID 
   WHERE User.email = ?
-  `).get(email);
+  `).get(email.trim());
 
   if (!user) {
     return res.status(401).json({ message: 'Invalid email' });
@@ -44,12 +43,19 @@ router.post('/register', async (req, res) => {
 
   // get data out of body and check if all required fields exist
   const { password, email, name, userType, street, city, state, zip } = req.body;
-  if (!password || !email || !name || !userType || !street || !city || !state || !zip) {
-    return res.status(401).json({ message: "Invalid Fields" });
+  if (
+    typeof password !== 'string' || !password ||
+    ![name, email, street, city, state, zip].every(value => typeof value === 'string' && value.trim()) ||
+    !['buyer', 'seller'].includes(userType) ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+  ) {
+    return res.status(400).json({ message: "Invalid fields" });
   }
 
+  const normalizedEmail = email.trim();
+
   // Check if email already exists
-  const existingUser = db.prepare('SELECT email FROM User WHERE email=?').get(email);
+  const existingUser = db.prepare('SELECT email FROM User WHERE email=?').get(normalizedEmail);
   if (existingUser) {
     return res.status(409).json({ message: "Email already exists" });
   }
@@ -59,13 +65,13 @@ router.post('/register', async (req, res) => {
   // add seperate creates for different types of accounts
   const createSeller = db.transaction(() => {
 
-    const regUser = db.prepare('INSERT INTO User (name, email, userType) VALUES (?, ?, ?)').run(name, email, userType);
+    const regUser = db.prepare('INSERT INTO User (name, email, userType) VALUES (?, ?, ?)').run(name.trim(), normalizedEmail, userType);
 
     const userID = regUser.lastInsertRowid;
 
     db.prepare('INSERT INTO Login (userID, passwordHash) VALUES (?, ?)').run(userID, hash);
 
-    const regAddress = db.prepare('INSERT INTO Address (street, city, state, zip) VALUES (?, ?, ?, ?)').run(street, city, state, zip);
+    const regAddress = db.prepare('INSERT INTO Address (street, city, state, zip) VALUES (?, ?, ?, ?)').run(street.trim(), city.trim(), state.trim(), zip.trim());
 
     const addressID = regAddress.lastInsertRowid;
 
@@ -75,13 +81,13 @@ router.post('/register', async (req, res) => {
 
   const createBuyer = db.transaction(() => {
 
-    const regUser = db.prepare('INSERT INTO User (name, email, userType) VALUES (?, ?, ?)').run(name, email, userType);
+    const regUser = db.prepare('INSERT INTO User (name, email, userType) VALUES (?, ?, ?)').run(name.trim(), normalizedEmail, userType);
 
     const userID = regUser.lastInsertRowid;
 
     db.prepare('INSERT INTO Login (userID, passwordHash) VALUES (?, ?)').run(userID, hash);
 
-    const regAddress = db.prepare('INSERT INTO Address (street, city, state, zip) VALUES (?, ?, ?, ?)').run(street, city, state, zip);
+    const regAddress = db.prepare('INSERT INTO Address (street, city, state, zip) VALUES (?, ?, ?, ?)').run(street.trim(), city.trim(), state.trim(), zip.trim());
 
     const addressID = regAddress.lastInsertRowid;
 
@@ -96,6 +102,7 @@ router.post('/register', async (req, res) => {
         break;
       case ('seller'):
         createSeller();
+        break;
       default:
         break;
     }

@@ -23,17 +23,11 @@ async function handleResp(response) {
 
 export async function getListings() {
   const response = await fetch('/api/listing/');
-
-
-  if (!response.ok) {
-    throw new Error("Failed to get listings");
-  }
-
   return handleResp(response);
 }
 
 export async function getListing(id) {
-  const response = await fetch(`/api/listing/details/${id}`);
+  const response = await fetch(`/api/listing/details/${encodeURIComponent(id)}`);
 
   return handleResp(response);
 
@@ -56,13 +50,13 @@ export async function searchListings(query) {
 }
 
 export async function getSuggestions(id) {
-  const response = await fetch(`/api/listing/${id}/suggest`);
+  const response = await fetch(`/api/listing/${encodeURIComponent(id)}/suggest`);
 
   return handleResp(response);
 }
 
 export async function getOrder(id) {
-  const response = await fetch(`/api/orders/${id}`, {
+  const response = await fetch(`/api/orders/${encodeURIComponent(id)}`, {
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
@@ -158,5 +152,4 @@ export async function postReturn(returnObj) {
 
   return data;
 }
-
 

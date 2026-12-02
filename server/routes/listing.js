@@ -13,8 +13,8 @@ router.get('/genres', (req, res) => {
 });
 
 router.get('/genres/:genreID/listings', (req, res) => {
-  const { genreID } = req.params;
-  if (!/^[1-9]\d*$/.test(genreID)) {
+  const genreID = Number(req.params.genreID);
+  if (!Number.isSafeInteger(genreID) || genreID <= 0) {
     return res.status(400).json({ error: "Invalid genre" });
   }
 
@@ -80,7 +80,10 @@ router.get('/', (req, res) => {
 });
 
 router.get('/details/:id', (req, res) => {
-  const id = req.params;
+  const listingID = Number(req.params.id);
+  if (!Number.isSafeInteger(listingID) || listingID <= 0) {
+    return res.status(400).json({ error: "Invalid listing ID" });
+  }
   const stmt = db.prepare(`
         SELECT
             Listing.*,
@@ -93,7 +96,7 @@ router.get('/details/:id', (req, res) => {
   );
 
   try {
-    const results = stmt.get(id.id);
+    const results = stmt.get(listingID);
     if (!results) {
       return res.status(404).json({ error: "Listing not found" });
     }
@@ -104,7 +107,7 @@ router.get('/details/:id', (req, res) => {
       JOIN Genre ON ListingGenre.genreID = Genre.genreID
       WHERE ListingGenre.listingID = ?
       ORDER BY Genre.genreID
-    `).all(id.id);
+    `).all(listingID);
     if (genres.length > 0) {
       results.genre = genres.map((genre) => genre.genre).join(", ");
     }
@@ -117,6 +120,9 @@ router.get('/details/:id', (req, res) => {
 
 router.get('/search', (req, res) => {
   const query = req.query.query
+  if (typeof query !== 'string' || !query.trim()) {
+    return res.status(400).json({ error: "Search term is required" });
+  }
 
   const stmt = db.prepare(`
         SELECT
@@ -132,7 +138,7 @@ router.get('/search', (req, res) => {
   );
 
   try {
-    const results = stmt.all(`%${query}%`, `%${query}%`);
+    const results = stmt.all(`%${query.trim()}%`, `%${query.trim()}%`);
     return res.status(200).json(results);
   } catch (e) {
     return res.status(500).json({ error: "Server Error" });
@@ -141,7 +147,10 @@ router.get('/search', (req, res) => {
 });
 
 router.get('/:id/suggest', (req, res) => {
-  const id = req.params;
+  const listingID = Number(req.params.id);
+  if (!Number.isSafeInteger(listingID) || listingID <= 0) {
+    return res.status(400).json({ error: "Invalid listing ID" });
+  }
   const stmt = db.prepare(`
         SELECT
             Listing.Title,
@@ -176,7 +185,7 @@ router.get('/:id/suggest', (req, res) => {
   );
 
   try {
-    const results = stmt.all(id.id, id.id, id.id);
+    const results = stmt.all(listingID, listingID, listingID);
     return res.status(200).json(results);
   } catch (e) {
     res.status(500).json("error: ", "Server Error");

@@ -24,7 +24,10 @@ router.get('/', authenticateToken, (req, res) => {
 });
 
 router.get('/:id', authenticateToken, (req, res) => {
-  const id = req.params;
+  const orderID = Number(req.params.id);
+  if (!Number.isSafeInteger(orderID) || orderID <= 0) {
+    return res.status(400).json({ error: "Invalid order ID" });
+  }
   const stmt = db.prepare(`SELECT Orders.*, Listing.title, Listing.artist, Listing.photo, Listing.listingID, Listing.price, OrderItem.orderItemID, OrderItem.itemQuantity, OrderItem.orderItemStatus, User.name AS sellerName FROM Orders
                           JOIN Buyer ON Orders.buyerID = Buyer.buyerID
                           JOIN OrderItem ON orderItem.orderID = Orders.orderID
@@ -33,7 +36,7 @@ router.get('/:id', authenticateToken, (req, res) => {
                           JOIN User ON Seller.userID = User.userID
                           WHERE Buyer.userID = ? AND Orders.orderID = ?`);
   try {
-    const results = stmt.all(req.user.userID, id.id);
+    const results = stmt.all(req.user.userID, orderID);
     console.log("Order id: ", results);
     if (results.length === 0) {
       return res.status(404).json({ error: "Order Not Found" })
