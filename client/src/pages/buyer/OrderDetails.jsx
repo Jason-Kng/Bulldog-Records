@@ -29,9 +29,7 @@ function OrderDetails() {
   }, [params.id, navigate]);
 
   useEffect(() => {
-    const socket = io();
-    socket.emit("watchOrder", params.id);
-
+    const socket = io({ auth: { token: localStorage.getItem("accessToken") } });    socket.emit("watchOrder", params.id);
     socket.on("orderUpdated", async () => {
       const data = await getOrder(params.id);
       setOrder(data);

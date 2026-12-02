@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getOrders } from "../../api/sellerApi";
+import { io } from "socket.io-client";
 import "./seller.css";
 
 const STATUSES = ["canceled", "pending", "shipped", "delivered"];
@@ -14,6 +15,15 @@ function SellerOrdersPage() {
     getOrders()
       .then((data) => setOrders(data))
       .catch((err) => alert(err.message));
+  }, []);
+  useEffect(() => {
+    const socket = io({ auth: { token: localStorage.getItem("accessToken") } });
+
+    socket.on("newOrder", () => {
+      getOrders().then((data) => setOrders(data));
+    });
+
+    return () => socket.disconnect();
   }, []);
 
   // group items by orderID

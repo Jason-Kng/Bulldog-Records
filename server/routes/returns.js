@@ -40,6 +40,16 @@ router.post("/", authenticateToken, (req, res) => {
 
   try {
     returnQuery();
+    const seller = db.prepare(`
+      SELECT Seller.userID FROM Listing
+      JOIN Seller ON Listing.sellerID = Seller.sellerID
+      WHERE Listing.listingID = ?
+    `).get(orderObj.listingID);
+    if (seller) {
+      req.app.get("io").to(`user:${seller.userID}`).emit("refundCreated", {
+        orderID: orderObj.orderID,
+      });
+    }
     return res.status(201).json({ message: "Return processed successfully" });
   } catch (e) {
     console.error(e);
