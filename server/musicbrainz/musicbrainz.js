@@ -10,47 +10,46 @@
 // releases["date"]
 // releases["barcode"]
 
-BASE = "http://musicbrainz.org/ws/2/release/"
+const BASE_URL = "https://musicbrainz.org/ws/2/release/";
 
-headers = {
-  "User-Agent": "Bulldog Records 1.0 (University Class Assignment, jek305@msstate.edu)"
+const HEADERS = {
+  "User-Agent": "BulldogRecords/1.0 (jek305@msstate.edu)",
+};
+
+
+function clean(text) {
+  return text.toLowerCase().replace(/[^a-z0-9]/g, ""); // make lowercase
 }
 
-params = {
-  "query": "",
-  "fmt": "json"
-}
-
-export async function validateBarcode(headers, title, artist, barcode) {
-  const params = {
-  "query": "",
-  "fmt": "json"
-  }
-
-  const query = BASE + "?query=barcode:" + barcode
+export async function validateBarcode(title, artist, barcode) {
+  const url = `${BASE_URL}?query=barcode:(${barcode} OR ${barcode.slice(1)})&fmt=json`;
 
   try {
-    const response = await fetch(query);
+    let response;
 
-    if (!response.ok) {
-      throw new Error(`Response status: ${response.status}`);
+    // musicbrainz returns 503 when busy/rate-limited, so try up to 3 times
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      response = await fetch(url, { headers: HEADERS });
+      if (response.status !== 503) break;
+      await new Promise((resolve) => setTimeout(resolve, 1000)); // wait 1 second
     }
 
-    const result = await response.json();
+    const data = await response.json();
 
-    if (result["title"] == title && result["artist-credit"]["name"] == artist) {
-    return true
+    for (const release of data.releases) {
+      const releaseArtist = release["artist-credit"][0].name;
+
+      if (
+        release.barcode.replace(/^0+/, "") === barcode.replace(/^0+/, "") &&
+        clean(release.title) === clean(title) &&
+        clean(releaseArtist) === clean(artist)
+      ) {
+        return true;
+      }
     }
-    
   } catch (error) {
-
     console.error(error.message);
-      
   }
 
-
-  
-
-  return false
+  return false;
 }
-

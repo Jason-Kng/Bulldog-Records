@@ -69,6 +69,10 @@ router.patch("/users/:type/:id/status", requireAdmin, (req, res) => {
   const { type, id } = req.params;
   const { status } = req.body;
 
+  if (!/^\d+$/.test(id)) {
+    return res.status(400).json({ error: "Invalid user ID" });
+  }
+
   if (status !== "active" && status !== "deactivated") {
     return res.status(400).json({ error: "Invalid status" });
   }
@@ -118,6 +122,10 @@ router.get("/manage-listings", requireAdmin, (req, res) => {
 // // activate or deactivate a listings
 router.put("/manage-listings/:id/status", requireAdmin, (req, res) => {
   const { status } = req.body;
+
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ error: "Invalid listing ID" });
+  }
 
   if (status !== "active" && status !== "deactivated") {
     return res.status(400).json({ error: "Invalid status" });
@@ -194,6 +202,10 @@ router.get("/orders", (req, res) => {
 
 // get one order
 router.get("/orders/:id", requireAdmin, (req, res) => {
+
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ error: "Invalid listing ID" });
+  }
   const query = db.prepare(`
     SELECT
       o.orderID,
@@ -240,32 +252,36 @@ router.get("/orders/:id", requireAdmin, (req, res) => {
 // cancel order if pending
 router.patch("/orders/:id/cancel", requireAdmin, (req, res) => {
 
-    const cancelOrder = db.transaction((orderID) => {
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ error: "Invalid listing ID" });
+  }
 
-        // only cancel if the order is pending
-        const orderQuery = db.prepare(`
-            UPDATE Orders
-            SET orderStatus = 'canceled'
-            WHERE orderID = ?
-              AND orderStatus = 'pending'
-        `);
+  const cancelOrder = db.transaction((orderID) => {
 
-        const result = orderQuery.run(orderID);
+      // only cancel if the order is pending
+      const orderQuery = db.prepare(`
+          UPDATE Orders
+          SET orderStatus = 'canceled'
+          WHERE orderID = ?
+            AND orderStatus = 'pending'
+      `);
 
-        if (result.changes === 0) {
-            return false;
-        }
+      const result = orderQuery.run(orderID);
 
-        // cancel every item
-        const itemQuery = db.prepare(`
-            UPDATE OrderItem
-            SET orderItemStatus = 'canceled'
-            WHERE orderID = ?
-        `);
+      if (result.changes === 0) {
+          return false;
+      }
 
-        itemQuery.run(orderID);
+      // cancel every item
+      const itemQuery = db.prepare(`
+          UPDATE OrderItem
+          SET orderItemStatus = 'canceled'
+          WHERE orderID = ?
+      `);
 
-        return true;
+      itemQuery.run(orderID);
+
+      return true;
     });
 
     const success = cancelOrder(req.params.id);

@@ -6,6 +6,7 @@ import db from '../database/database.js';
 import upload from '../middleware/upload.js';
 import requireApproved from '../middleware/approvedSeller.js';
 import requireActive from '../middleware/requireActive.js';
+import { validateBarcode } from '../musicbrainz/musicbrainz.js';
 
 const router = express.Router();
 
@@ -53,7 +54,7 @@ router.get("/", (req, res) => {
 
 // create a listing
 // testing on HTTPIE: worked
-router.post("/listings", requireApproved, requireActive, upload.single("photo"), (req, res) => {
+router.post("/listings", requireApproved, requireActive, upload.single("photo"), async (req, res) => {
 
   // db fields
   const { title, artist, releaseDate, mediaType, genres, EAN, condition, stock, price } = req.body;
@@ -68,8 +69,8 @@ router.post("/listings", requireApproved, requireActive, upload.single("photo"),
     return res.status(400).json({ error: "Price must be greater than 0" });
   }
 
-   if (isNaN(stock) || Number(stock) < 0 || stock == "") {
-    return res.status(400).json({ error: "Stock must be at least 0" });
+  if (!Number.isInteger(Number(stock)) || Number(stock) < 0 || stock == "") { // whole numbers 
+    return res.status(400).json({ error: "Stock must be a whole number, 0 or more" });
   }
 
   if (releaseDate) {
@@ -88,20 +89,30 @@ router.post("/listings", requireApproved, requireActive, upload.single("photo"),
     return res.status(400).json({ error: "EAN must be 13 digits" });
   }
 
+  const selectedGenres = getSelectedGenres(genres);
+  if (selectedGenres.length === 0) {
+    return res.status(400).json({ error: "Select at least one valid genre" });
+  }
+
 
   const priceInCents = Math.round(price * 100);
   const photoPath = `/uploads/${req.file.filename}` || "/images/placeholder.png";
   const listingStatus = 'pending';
 
+  // verify barcode
+  let isVerified = false;
+
+  if (EAN) {
+    isVerified = await validateBarcode(title, artist, EAN);
+  }
+  console.log("ROUTE CHECK:", title, "|", artist, "|", EAN, "|", isVerified);
+
   // create entry in db
   try {
-    const selectedGenres = getSelectedGenres(genres);
-    if (selectedGenres.length === 0) {
-      return res.status(400).json({ error: "Select at least one valid genre" });
-    }
+    
     const createListing = db.transaction(() => {
-      const query = db.prepare(`INSERT INTO Listing (sellerID, title, artist, releaseDate, mediaType, genre, EAN, condition, stock, price, listingStatus, photo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-      const values = query.run(req.sellerID, title, artist, releaseDate || null, mediaType, selectedGenres[0].genre, EAN || null, condition, stock || 0, priceInCents, listingStatus, photoPath);
+      const query = db.prepare(`INSERT INTO Listing (sellerID, title, artist, releaseDate, mediaType, genre, EAN, condition, stock, price, listingStatus, photo, isVerified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+      const values = query.run(req.sellerID, title, artist, releaseDate || null, mediaType, selectedGenres[0].genre, EAN || null, condition, stock || 0, priceInCents, listingStatus, photoPath, isVerified ? 1 : 0);
       const genreQuery = db.prepare("INSERT INTO ListingGenre (listingID, genreID) VALUES (?, ?)");
       selectedGenres.forEach((genre) => {
         genreQuery.run(values.lastInsertRowid, genre.genreID);
@@ -136,29 +147,65 @@ router.get("/listings", (req, res) => {
 
 // edit the fields of a listing
 // testing on HTTPIE: worked
-router.put("/listings/:id", requireApproved, upload.single("photo"), (req, res) => {
+router.put("/listings/:id", requireApproved, upload.single("photo"), async (req, res) => {
   // db fields
   let photoPath = req.body.photo;
   const { title, artist, releaseDate, mediaType, genres, EAN, condition, stock, price } = req.body;
+
+  // id must be a number
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ error: "Invalid listing ID" });
+  }
 
   // check required fields are there
   if (!title || !artist || !mediaType || !condition || !price) {
     return res.status(400).json({ error: "Required fields are missing" });
   }
 
+  if (isNaN(price) || Number(price) <= 0) {
+    return res.status(400).json({ error: "Price must be greater than 0" });
+  }
+
+  if (!Number.isInteger(Number(stock)) || Number(stock) < 0 || stock == "") {
+    return res.status(400).json({ error: "Stock must be a whole number, 0 or more" });
+  }
+
+  if (releaseDate) {
+    let dateInput = releaseDate;
+    let dateObj = new Date(dateInput);
+
+    const validFormat = /^\d{4}-\d{2}-\d{2}$/.test(releaseDate);
+    if (isNaN(dateObj) || !validFormat) {
+      return res.status(400).json({ error: "Invalid date, must be (YYYY-MM-DD)" });
+    }
+    // Source: https://www.freecodecamp.org/news/how-to-validate-a-date-in-javascript/
+  }
+
+  if (EAN && !/^\d{13}$/.test(EAN)) {
+    return res.status(400).json({ error: "EAN must be 13 digits" });
+  }
+
+  const selectedGenres = getSelectedGenres(genres);
+  if (selectedGenres.length === 0) {
+    return res.status(400).json({ error: "Select at least one valid genre" });
+  }
+
   if (req.file) {
     photoPath = `/uploads/${req.file.filename}` || "/images/placeholder.png";
   }
 
+  let isVerified = false;
+
+  if (EAN) {
+    isVerified = await validateBarcode(title, artist, EAN);
+  }
+
   try {
-    const selectedGenres = getSelectedGenres(genres);
-    if (selectedGenres.length === 0) {
-      return res.status(400).json({ error: "Select at least one valid genre" });
-    }
+    
     const priceInCents = Math.round(Number(price) * 100);
     const updateListing = db.transaction(() => {
-      const query = db.prepare(`UPDATE Listing SET title = ?, artist = ?, releaseDate = ?, mediaType = ?, genre = ?, EAN = ?, condition = ?, stock = ?, price = ?, photo = ? WHERE listingID = ? AND sellerID = ? AND listingStatus != 'removed'`);
-      const values = query.run(title, artist, releaseDate || null, mediaType, selectedGenres[0].genre, EAN || null, condition, stock || 0, priceInCents, photoPath, req.params.id, req.sellerID);
+      const query = db.prepare(`UPDATE Listing SET title = ?, artist = ?, releaseDate = ?, mediaType = ?, genre = ?, EAN = ?, condition = ?, stock = ?, price = ?, photo = ?, isVerified = ? WHERE listingID = ? AND sellerID = ? AND listingStatus != 'removed'`);
+      const values = query.run(title, artist, releaseDate || null, mediaType, selectedGenres[0].genre, EAN || null, condition, stock || 0, priceInCents, photoPath, isVerified ? 1 : 0, req.params.id, req.sellerID);
       if (values.changes === 0) {
         return false;
       }
@@ -173,8 +220,10 @@ router.put("/listings/:id", requireApproved, upload.single("photo"), (req, res) 
       return res.status(404).json({ error: "Listing not found" });
     }
 
+    res.status(200).json({ updated: req.params.id, isVerified })
+
     // would send like updated: 10, confirming update to the listing
-    res.status(200).json({ updated: req.params.id });
+    
   }
   catch (error) {
     res.status(400).json({ error: error.message });
@@ -185,6 +234,12 @@ router.put("/listings/:id", requireApproved, upload.single("photo"), (req, res) 
 // remove listing, soft delete (set status to removed)
 // testing on HTTPIE: worked
 router.delete("/listings/:id", requireApproved, (req, res) => {
+
+  // id must be a number
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ error: "Invalid listing ID" });
+  }
+
   const query = db.prepare("UPDATE Listing SET listingStatus = 'removed', removedDate = CURRENT_DATE WHERE listingID = ? AND sellerID = ? AND listingStatus != 'removed'");
   const remove = query.run(req.params.id, req.sellerID);
 
@@ -196,6 +251,12 @@ router.delete("/listings/:id", requireApproved, (req, res) => {
 // get one listing from seller
 // testing on HTTPIE: worked
 router.get("/listings/:id", (req, res) => {
+
+  // id must be a number
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ error: "Invalid listing ID" });
+  }
+
   const query = db.prepare("SELECT * FROM Listing WHERE listingID = ? AND sellerID = ? AND listingStatus != 'removed'");
   // query.get(req.params.id) gets id from URL
   // so listingID is req.params.id and sellerID is req.sellerID
@@ -217,7 +278,7 @@ router.get("/listings/:id", (req, res) => {
   if (genres.length > 0) {
     listing.genre = genres.map((genre) => genre.genre).join(", ");
   }
-
+  console.log(listing);
   res.json(listing);
 });
 
@@ -251,6 +312,12 @@ router.get("/orders", (req, res) => {
 
 // get one order
 router.get("/orders/:id", (req, res) => {
+
+  // id must be a number
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ error: "Invalid ID" });
+  }
+
   const query = db.prepare(`
     SELECT
     o.orderID,
@@ -301,6 +368,11 @@ router.get("/orders/:id", (req, res) => {
 
 // get one order's general details
 router.get("/orders/details/:id", (req, res) => {
+
+  // id must be a number
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ error: "Invalid ID" });
+  }
   const query = db.prepare(`
     SELECT
       o.orderID,

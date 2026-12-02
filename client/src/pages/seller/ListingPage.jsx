@@ -83,6 +83,14 @@ function ListingPage() {
                 <p>
                   <strong>Status:</strong> {listing.listingStatus}
                 </p>
+                <p>
+                  <strong></strong>{" "}
+                  {listing.isVerified ? (
+                    <span className="listing-page-status active">Listing Verified</span>
+                  ) : (
+                    <span className="listing-page-status canceled">Listing Not Verified</span>
+                  )}
+                </p>
               </div>
             </div>
           </div>
