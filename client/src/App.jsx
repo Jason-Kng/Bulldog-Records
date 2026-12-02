@@ -88,16 +88,15 @@ function App() {
           path="/"
           element={<Login setAuth={setAuth} setToken={setToken} />}
         />
-        {/* <Route path="/browse" element={<ProtectedRoute isAuth={auth} Component={Buyer} />} /> */}
-        <Route path="/browse" element={<Browse />} />
-        <Route path="/search" element={<Search />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/order-summary" element={<OrderSummary />} />
-        <Route path="/order-history" element={<OrderHistory />} />
-        <Route path="/order-details/:id" element={<OrderDetails />} />
-        <Route path="/return/:id" element={<RefundForm />} />
-        <Route path="/listingDetails/:id" element={<ListingDetails />} />
+        <Route path="/browse" element={<ProtectedRoute isAuth={auth} Component={Browse} allowedUsers={["buyer", "seller", "admin"]} />} />
+        <Route path="/search" element={<ProtectedRoute isAuth={auth} Component={Search} allowedUsers={["buyer", "seller", "admin"]} />} />
+        <Route path="/cart" element={<ProtectedRoute isAuth={auth} Component={CartPage} allowedUsers={["buyer"]} />} />
+        <Route path="/checkout" element={<ProtectedRoute isAuth={auth} Component={CheckoutPage} allowedUsers={["buyer"]} />} />
+        <Route path="/order-summary" element={<ProtectedRoute isAuth={auth} Component={OrderSummary} allowedUsers={["buyer"]} />} />
+        <Route path="/order-history" element={<ProtectedRoute isAuth={auth} Component={OrderHistory} allowedUsers={["buyer"]} />} />
+        <Route path="/order-details/:id" element={<ProtectedRoute isAuth={auth} Component={OrderDetails} allowedUsers={["buyer"]} />} />
+        <Route path="/return/:id" element={<ProtectedRoute isAuth={auth} Component={RefundForm} allowedUsers={["buyer"]} />} />
+        <Route path="/listingDetails/:id" element={<ProtectedRoute isAuth={auth} Component={ListingDetails} allowedUsers={["buyer", "seller", "admin"]} />} />
         <Route path="/seller" element={<ProtectedRoute isAuth={auth} Component={SellerAccountPage} allowedUsers={["seller"]} />} />
         <Route path="/seller/listings" element={<ProtectedRoute isAuth={auth} Component={SellerListingsPage} allowedUsers={["seller"]} />} />
         <Route path="/seller/orders" element={<ProtectedRoute isAuth={auth} Component={SellerOrdersPage} allowedUsers={["seller"]} />} />
@@ -107,38 +106,36 @@ function App() {
         <Route path="/seller/listings/:id" element={<ProtectedRoute isAuth={auth}  Component={ListingPage} allowedUsers={["seller"]} />} />
         <Route path="/seller/orders/:id" element={< ProtectedRoute isAuth={auth}  Component={OrderPage} allowedUsers={["seller"]} />} />
         <Route path="/seller/listings/:id/edit" element={<ProtectedRoute isAuth={auth}  Component={EditListingPage} allowedUsers={["seller"]} />} />
-        <Route path="/seller/returns" element={<ProtectedRoute isAuth={auth}  Component={SellerReturnsPage} allowedUsers={["seller"]} />} />
-        <Route path="/seller/financial" element={<ProtectedRoute isAuth={auth}  Component={SellerFinancialPage} allowedUsers={["seller"]} />} />
 
         {/* Admin routes */}
-        <Route path="/admin" element={<AdminDashboard />} allowedUsers={["admin"]}/>
+        <Route path="/admin" element={<ProtectedRoute isAuth={auth} Component={AdminDashboard} allowedUsers={["admin"]} />} />
         <Route
           path="/admin/sellers"
-          element={<AdminSellerApprovals token={token} allowedUsers={["admin"]}/>}
+          element={<ProtectedRoute isAuth={auth} allowedUsers={["admin"]}><AdminSellerApprovals token={token} /></ProtectedRoute>}
         />
         <Route
           path="/admin/listings"
-          element={<ApproveListings token={token} allowedUsers={["admin"]}/>}
+          element={<ProtectedRoute isAuth={auth} allowedUsers={["admin"]}><ApproveListings token={token} /></ProtectedRoute>}
         />
          <Route
           path="/admin/users"
-          element={<ManageUsersPage token={token} allowedUsers={["admin"]}/>}
+          element={<ProtectedRoute isAuth={auth} allowedUsers={["admin"]}><ManageUsersPage token={token} /></ProtectedRoute>}
         />
         <Route
           path="/admin/manage-listings"
-          element={<ManageListingsPage token={token} allowedUsers={["admin"]} />}
+          element={<ProtectedRoute isAuth={auth} allowedUsers={["admin"]}><ManageListingsPage token={token} /></ProtectedRoute>}
         />
         <Route
           path="/admin/manage-listings/:id"
-          element={<AdminListingPage token={token} allowedUsers={["admin"]} />}
+          element={<ProtectedRoute isAuth={auth} allowedUsers={["admin"]}><AdminListingPage token={token} /></ProtectedRoute>}
         />
         <Route
           path="/admin/orders"
-          element={<AdminOrdersPage token={token} allowedUsers={["admin"]} />}
+          element={<ProtectedRoute isAuth={auth} allowedUsers={["admin"]}><AdminOrdersPage token={token} /></ProtectedRoute>}
         />
         <Route
           path="/admin/orders/:id"
-          element={<AdminOrderPage token={token} allowedUsers={["admin"]} />}
+          element={<ProtectedRoute isAuth={auth} allowedUsers={["admin"]}><AdminOrderPage token={token} /></ProtectedRoute>}
         />
       </Routes>
     </>
